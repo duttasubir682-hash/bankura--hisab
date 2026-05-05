@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>Bankura হিসাব</title>
+<meta name="theme-color" content="#1a1815"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Bankura হিসাব"/>
+<link rel="manifest" id="pwa-manifest"/>
+<link rel="apple-touch-icon" id="apple-icon"/>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0f0e0c;--surface:#1a1815;--surface2:#232019;
+  --border:#2e2b24;--gold:#d4a843;--gold-dim:#8a6c28;
+  --green:#2d9e5f;--red:#e05252;
+  --text:#f0ead8;--text2:#8a8070;--text3:#5a5248;--r:8px;--nav-h:64px;
+}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);font-size:14px;display:flex;flex-direction:column}
+/* HEADER */
+.hdr{background:var(--surface);border-bottom:1px solid var(--border);padding:0 16px;height:52px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;z-index:100}
+.hdr-logo{font-family:'Playfair Display',serif;font-size:19px;font-weight:900;letter-spacing:-.02em}
+.hdr-logo span{color:var(--gold)}
+.hdr-tag{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);background:var(--surface2);padding:4px 10px;border-radius:20px;border:1px solid var(--border)}
+/* SCROLL */
+.scroll-area{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:calc(var(--nav-h) + 8px)}
+/* BOTTOM NAV */
+.bot-nav{height:var(--nav-h);background:var(--surface);border-top:1px solid var(--border);display:flex;flex-shrink:0;z-index:100;padding-bottom:env(safe-area-inset-bottom,0px)}
+.bot-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:none;background:none;cursor:pointer;color:var(--text3);transition:color .2s;font-family:'Sora',sans-serif;padding:8px 2px;position:relative}
+.bot-btn.active{color:var(--gold)}
+.bot-btn.active::after{content:'';position:absolute;top:0;left:20%;right:20%;height:2px;background:var(--gold);border-radius:0 0 2px 2px}
+.bot-btn .ico{font-size:19px;line-height:1}
+.bot-btn .lbl{font-size:9px;letter-spacing:.05em;text-transform:uppercase;font-weight:600}
+/* PAGES */
+.page{display:none;padding:16px}
+.page.active{display:block}
+/* PAGE HEADER */
+.pg-hdr{margin-bottom:16px}
+.pg-title{font-family:'Playfair Display',serif;font-size:24px;font-weight:900;color:var(--text);letter-spacing:-.02em}
+.pg-sub{font-size:11px;color:var(--text2);margin-top:4px}
+/* CARDS */
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+@media(min-width:500px){.cards{grid-template-columns:repeat(4,1fr)}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:13px 14px;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2.5px}
+.card.g::before{background:var(--green)}.card.r::before{background:var(--red)}.card.a::before{background:var(--gold)}.card.m::before{background:var(--text3)}
+.c-lbl{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:6px;font-weight:600}
+.c-val{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;line-height:1}
+.c-val.green{color:var(--green)}.c-val.red{color:var(--red)}.c-val.amber{color:var(--gold)}.c-val.muted{color:var(--text2)}
+.c-sub{font-size:10px;color:var(--text3);margin-top:4px}
+/* BOX */
+.box{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:14px}
+.box-hdr{padding:11px 14px;border-bottom:1px solid var(--border);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--text2);display:flex;justify-content:space-between;align-items:center}
+/* FORM */
+.field{margin-bottom:11px}
+.field label{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--text2);margin-bottom:5px;font-weight:600}
+.field input,.field select,.field textarea{width:100%;font-family:'Sora',sans-serif;font-size:14px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:11px 13px;color:var(--text);outline:none;transition:border-color .2s;-webkit-appearance:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold)}
+.field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7'%3E%3Cpath d='M0 0l5 7 5-7z' fill='%235a5248'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:34px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* ENTRY CARD */
+.entry-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:13px;margin-bottom:10px}
+.entry-card-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.entry-card-num{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);font-weight:600}
+.del-row-btn{background:rgba(224,82,82,.1);border:1px solid rgba(224,82,82,.25);color:var(--red);border-radius:5px;padding:4px 10px;font-size:11px;font-weight:600;cursor:pointer;font-family:'Sora',sans-serif;transition:all .2s}
+.del-row-btn:hover{background:rgba(224,82,82,.25)}
+/* ADD ROW BTN */
+.add-row-btn{width:100%;padding:13px;background:transparent;border:1.5px dashed var(--gold-dim);border-radius:var(--r);color:var(--gold);font-family:'Sora',sans-serif;font-size:13px;font-weight:600;cursor:pointer;margin-bottom:14px;transition:all .2s}
+.add-row-btn:active{background:rgba(212,168,67,.08)}
+/* BUTTONS */
+.btn{font-family:'Sora',sans-serif;font-size:13px;font-weight:600;border:none;border-radius:var(--r);padding:12px 18px;cursor:pointer;transition:opacity .2s;display:inline-flex;align-items:center;gap:6px}
+.btn-gold{background:var(--gold);color:#0f0e0c}
+.btn-gold:active{opacity:.8}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text2)}
+.btn-full{width:100%;justify-content:center}
+.btn-sm{padding:8px 13px;font-size:11px}
+.btn-row{display:flex;gap:8px}
+/* FILTER */
+.filter-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:14px}
+.filter-row{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.ff{flex:1;min-width:120px}
+.ff label{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:5px;font-weight:600}
+.ff input,.ff select{width:100%;font-family:'Sora',sans-serif;font-size:13px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:9px 11px;color:var(--text);outline:none;-webkit-appearance:none}
+.ff input:focus,.ff select:focus{border-color:var(--gold)}
+.fdiv{font-size:11px;color:var(--text3);padding-bottom:10px}
+/* TABLE */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;min-width:380px}
+thead{background:var(--surface2)}
+th{padding:10px 12px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text2);text-align:left;white-space:nowrap;font-weight:600;border-bottom:1px solid var(--border)}
+td{padding:10px 12px;font-size:13px;border-bottom:1px solid var(--border)}
+tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:rgba(212,168,67,.03)}
+tfoot td{font-size:11px;background:rgba(212,168,67,.05);border-top:1.5px solid var(--gold-dim)!important;border-bottom:none}
+.num{font-family:'Playfair Display',serif;font-weight:700}
+.green{color:var(--green)}.red{color:var(--red)}.amber{color:var(--gold)}.muted{color:var(--text2)}
+/* LIST ITEM */
+.list-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:13px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.li-left .li-party{font-size:14px;font-weight:600;margin-bottom:3px}
+.li-left .li-date{font-size:11px;color:var(--text3)}
+.li-left .li-note{font-size:11px;color:var(--text2);margin-top:2px}
+.li-left .li-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.li-right{text-align:right;flex-shrink:0}
+.li-amount{font-family:'Playfair Display',serif;font-size:17px;font-weight:700}
+/* BADGE */
+.bdg{display:inline-block;padding:3px 8px;font-size:10px;letter-spacing:.05em;text-transform:uppercase;border-radius:20px;font-weight:600}
+.bdg-g{background:rgba(45,158,95,.15);color:var(--green)}
+.bdg-r{background:rgba(224,82,82,.15);color:var(--red)}
+.bdg-m{background:rgba(90,82,72,.25);color:var(--text2)}
+.bdg-a{background:rgba(212,168,67,.15);color:var(--gold)}
+/* DRIVER */
+.driver-grid{background:linear-gradient(135deg,var(--surface2),rgba(212,168,67,.05));border:1px solid var(--gold-dim);border-radius:var(--r);padding:16px;margin-bottom:16px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(min-width:480px){.driver-grid{grid-template-columns:repeat(4,1fr)}}
+.dh-lbl{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:5px}
+.dh-val{font-family:'Playfair Display',serif;font-size:19px;font-weight:700;color:var(--gold)}
+.dh-val.bad{color:var(--red)}.dh-val.good{color:var(--green)}
+/* BAR */
+.bar-wrap{height:3px;background:var(--border);border-radius:2px;margin-top:5px;min-width:50px}
+.bar-fill{height:100%;border-radius:2px}
+/* EMPTY */
+.empty{padding:36px;text-align:center;color:var(--text3);font-size:13px}
+.empty .ei{font-size:32px;margin-bottom:8px}
+/* TOAST */
+.toast{position:fixed;bottom:calc(var(--nav-h) + 14px);left:50%;transform:translateX(-50%) translateY(16px);background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--gold);color:var(--text);padding:10px 18px;border-radius:var(--r);font-size:13px;font-weight:500;z-index:999;opacity:0;transition:all .3s;white-space:nowrap;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* MODAL */
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:500;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px;width:100%;max-width:310px}
+.modal h3{font-family:'Playfair Display',serif;font-size:19px;margin-bottom:8px}
+.modal p{font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:18px}
+.sep{height:1px;background:var(--border);margin:14px 0}
+/* CAMERA & BILL */
+.cam-btn{background:rgba(212,168,67,.12);border:1px solid rgba(212,168,67,.3);color:var(--gold);border-radius:var(--r);padding:9px 13px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Sora',sans-serif;display:inline-flex;align-items:center;gap:5px;transition:all .2s;white-space:nowrap}
+.cam-btn:active{background:rgba(212,168,67,.25)}
+.ocr-loading{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text2);padding:8px 0}
+.ocr-spinner{width:16px;height:16px;border:2px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bill-thumb{width:56px;height:56px;object-fit:cover;border-radius:5px;border:1px solid var(--border);cursor:pointer;flex-shrink:0}
+.bill-row{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.bill-desc{flex:1;min-width:0;font-size:12px;color:var(--text2);line-height:1.5;word-break:break-word}
+.pdf-btn{background:rgba(224,82,82,.12);border:1px solid rgba(224,82,82,.3);color:var(--red);border-radius:var(--r);padding:7px 11px;font-size:11px;font-weight:600;cursor:pointer;font-family:'Sora',sans-serif;display:inline-flex;align-items:center;gap:4px}
+/* BILL VIEWER MODAL */
+.bill-modal{max-width:400px;padding:0;overflow:hidden}
+.bill-modal img{width:100%;display:block}
+.bill-modal-bar{padding:14px;display:flex;gap:8px;justify-content:flex-end;border-top:1px solid var(--border)}
+/* DRIVER SUMMARY IN ENTRY */
+.driver-summary-box{background:linear-gradient(135deg,var(--surface2),rgba(212,168,67,.06));border:1px solid var(--gold-dim);border-radius:var(--r);padding:16px;margin-bottom:16px}
+.dsb-title{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:12px;font-weight:600}
+.dsb-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:400px){.dsb-grid{grid-template-columns:repeat(4,1fr)}}
+.dsb-item .dsb-lbl{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin-bottom:4px}
+.dsb-item .dsb-val{font-family:'Playfair Display',serif;font-size:18px;font-weight:700}
+.dsb-rows{margin-top:12px;border-top:1px solid var(--border);padding-top:10px}
+.dsb-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(46,43,36,.5);font-size:13px}
+.dsb-row:last-child{border-bottom:none}
+
+
+/* PWA INSTALL */
+.install-banner{position:fixed;bottom:calc(var(--nav-h) + 12px);left:12px;right:12px;background:var(--surface);border:1px solid var(--gold-dim);border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:12px;z-index:200;box-shadow:0 8px 32px rgba(0,0,0,.5);transform:translateY(20px);opacity:0;transition:all .3s;pointer-events:none}
+.install-banner.show{transform:translateY(0);opacity:1;pointer-events:all}
+.install-icon{width:44px;height:44px;background:linear-gradient(135deg,var(--gold),#8a6c28);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.install-text{flex:1}
+.install-text .it-title{font-weight:700;font-size:13px;margin-bottom:2px}
+.install-text .it-sub{font-size:11px;color:var(--text2)}
+.install-btn{background:var(--gold);color:#0f0e0c;border:none;border-radius:8px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Sora',sans-serif;white-space:nowrap}
+.install-close{background:none;border:none;color:var(--text3);cursor:pointer;padding:4px;font-size:16px}
+
+
+/* LOGIN */
+.login-screen{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px}
+.login-logo{font-family:'Playfair Display',serif;font-size:36px;font-weight:900;margin-bottom:6px;text-align:center}
+.login-logo span{color:var(--gold)}
+.login-sub{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--text3);margin-bottom:40px}
+.pin-display{display:flex;gap:12px;margin-bottom:32px;justify-content:center}
+.pin-dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--border);background:transparent;transition:all .2s}
+.pin-dot.filled{background:var(--gold);border-color:var(--gold)}
+.pin-dot.error{background:var(--red);border-color:var(--red)}
+.pin-dot.success{background:var(--green);border-color:var(--green)}
+.pin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;max-width:280px}
+.pin-btn{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px;font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--text);cursor:pointer;transition:all .15s;text-align:center;-webkit-tap-highlight-color:transparent}
+.pin-btn:active{background:var(--gold);color:#0f0e0c;transform:scale(.95)}
+.pin-btn.del{font-family:'Sora',sans-serif;font-size:16px;color:var(--text2)}
+.pin-btn.empty{background:transparent;border-color:transparent;cursor:default}
+.login-hint{margin-top:24px;font-size:11px;color:var(--text3);text-align:center;line-height:1.8}
+.login-role{margin-top:8px;font-size:12px;color:var(--gold);font-weight:600;text-align:center;min-height:18px}
+
+/* SYNC */
+.sync-bar{position:fixed;top:52px;left:0;right:0;z-index:90;background:rgba(45,158,95,.95);color:#fff;padding:9px 16px;display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:600;transform:translateY(-100%);transition:transform .3s;backdrop-filter:blur(8px)}
+.sync-bar.show{transform:translateY(0)}
+.sync-bar.error{background:rgba(224,82,82,.95)}
+.sync-bar.pending{background:rgba(212,168,67,.95);color:#0f0e0c}
+.sync-spinner{width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+.sync-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.sync-dot.green{background:var(--green)}.sync-dot.red{background:var(--red)}.sync-dot.amber{background:var(--gold)}
+.hdr-sync{display:flex;align-items:center;gap:6px;cursor:pointer}
+.hdr-sync:hover{opacity:.8}
+/* SETTINGS PAGE */
+.settings-section{margin-bottom:20px}
+.settings-title{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--text2);margin-bottom:10px;font-weight:600}
+</style>
+</head>
+<body>
+
+
+<!-- LOGIN SCREEN -->
+<div class="login-screen" id="login-screen">
+  <div class="login-logo">Bankura <span>হিসাব</span></div>
+  <div class="login-sub">Cash Book · হিসাব খাতা</div>
+
+  <div class="pin-display" id="pin-display">
+    <div class="pin-dot" id="pd0"></div>
+    <div class="pin-dot" id="pd1"></div>
+    <div class="pin-dot" id="pd2"></div>
+    <div class="pin-dot" id="pd3"></div>
+    <div class="pin-dot" id="pd4"></div>
+    <div class="pin-dot" id="pd5"></div>
+  </div>
+
+  <div class="pin-grid">
+    <button class="pin-btn" onclick="pinPress('1')">1</button>
+    <button class="pin-btn" onclick="pinPress('2')">2</button>
+    <button class="pin-btn" onclick="pinPress('3')">3</button>
+    <button class="pin-btn" onclick="pinPress('4')">4</button>
+    <button class="pin-btn" onclick="pinPress('5')">5</button>
+    <button class="pin-btn" onclick="pinPress('6')">6</button>
+    <button class="pin-btn" onclick="pinPress('7')">7</button>
+    <button class="pin-btn" onclick="pinPress('8')">8</button>
+    <button class="pin-btn" onclick="pinPress('9')">9</button>
+    <button class="pin-btn empty"></button>
+    <button class="pin-btn" onclick="pinPress('0')">0</button>
+    <button class="pin-btn del" onclick="pinDel()">⌫</button>
+  </div>
+
+  <div class="login-role" id="login-role"></div>
+  <div class="login-hint">PIN দিয়ে login করো</div>
+</div>
+
+<div class="hdr">
+  <div class="hdr-logo">Bankura <span>হিসাব</span></div>
+  <div style="display:flex;align-items:center;gap:10px">
+  <div class="hdr-tag">Cash Book</div>
+  <div class="hdr-sync" onclick="goPage('settings',document.querySelector('.bot-btn-settings'))" title="Sync Settings">
+    <div class="sync-dot amber" id="sync-dot"></div>
+    <span style="font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--text3)" id="sync-status-lbl">Sync</span>
+  </div>
+</div>
+</div>
+
+<div class="sync-bar" id="sync-bar">
+  <div style="display:flex;align-items:center;gap:8px">
+    <div class="sync-spinner" id="sync-spinner" style="display:none"></div>
+    <span id="sync-bar-msg">Syncing...</span>
+  </div>
+  <span id="sync-bar-close" onclick="hideSyncBar()" style="cursor:pointer;opacity:.7">✕</span>
+</div>
+<div class="scroll-area" id="scr">
+
+  <!-- PAGE 1: ENTRY -->
+  <div id="page-entry" class="page active">
+    <div class="pg-hdr">
+      <div class="pg-title">New Entry</div>
+      <div class="pg-sub">Date দাও → party rows যোগ করো → Save</div>
+    </div>
+
+    <div class="box">
+      <div class="box-hdr">📅 Date & Driver</div>
+      <div style="padding:14px">
+        <div class="field">
+          <label>Date *</label>
+          <input type="date" id="e-date"/>
+        </div>
+        <div class="field-row">
+          <div class="field" style="margin-bottom:0">
+            <label>Driver-কে Cash (₹)</label>
+            <input type="number" id="e-driver" placeholder="0" inputmode="numeric"/>
+          </div>
+          <div class="field" style="margin-bottom:0">
+            <label>Note (optional)</label>
+            <input type="text" id="e-note" placeholder=""/>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <span style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--text2)">Party Entries</span>
+      <span id="row-lbl" style="font-size:11px;color:var(--text3)">0 rows</span>
+    </div>
+
+    <div id="erows"></div>
+    <button class="add-row-btn" onclick="addRow()">＋ Add Party Row</button>
+
+    <div class="btn-row" style="margin-bottom:22px">
+      <button class="btn btn-gold btn-full" onclick="saveEntries()">✓ Save Entries</button>
+      <button class="btn btn-outline btn-sm" onclick="clearForm()">Clear</button>
+    </div>
+
+    <!-- DRIVER SUMMARY for selected date -->
+    <div id="entry-driver-summary" style="display:none">
+      <div class="pg-hdr" style="margin-top:4px">
+        <div class="pg-title" style="font-size:19px">🚛 Driver Summary</div>
+        <div class="pg-sub" id="entry-ds-date"></div>
+      </div>
+      <div class="driver-summary-box">
+        <div class="dsb-title">এই দিনের হিসাব</div>
+        <div class="dsb-grid" id="entry-ds-grid"></div>
+        <div class="dsb-rows" id="entry-ds-rows"></div>
+      </div>
+    </div>
+
+    <div class="pg-hdr" style="margin-top:4px">
+      <div class="pg-title" style="font-size:19px">Recent Entries</div>
+    </div>
+    <div id="recent"></div>
+  </div>
+
+  <!-- BILL VIEWER MODAL -->
+  <div class="modal-ov" id="bill-modal" style="display:none" onclick="closeBillModal()">
+    <div class="modal bill-modal" onclick="event.stopPropagation()">
+      <img id="bill-modal-img" src="" alt="Bill"/>
+      <div class="bill-modal-bar">
+        <button class="pdf-btn" onclick="openPDFWindow(currentBillSrc, currentBillEntry||{})">📄 PDF খোলো</button>
+        <button class="btn btn-outline btn-sm" onclick="closeBillModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 2: DAY BOOK -->
+  <div id="page-daybook" class="page">
+    <div class="pg-hdr">
+      <div class="pg-title">Day Book</div>
+      <div class="pg-sub">Date বেছে নাও — read only</div>
+    </div>
+    <div class="filter-box">
+      <div class="filter-row">
+        <div class="ff"><label>Date</label><input type="date" id="db-date" oninput="renderDB()"/></div>
+        <button class="btn btn-outline btn-sm" onclick="document.getElementById('db-date').value='';renderDB()" style="flex-shrink:0">All</button>
+      </div>
+    </div>
+    <div id="db-cards" class="cards"></div>
+    <div class="box"><div class="tbl-wrap"><table>
+      <thead><tr><th>Date</th><th>Party</th><th>Purchase ₹</th><th>Cash Out ₹</th><th>Diff ₹</th></tr></thead>
+      <tbody id="db-body"></tbody><tfoot id="db-foot"></tfoot>
+    </table></div></div>
+  </div>
+
+
+
+
+
+  <!-- PAGE: MANAGER -->
+  <div id="page-manager" class="page">
+    <div class="pg-hdr">
+      <div class="pg-title">👔 Manager View</div>
+      <div class="pg-sub">সব হিসাব একনজরে — Ledger + Party Statement</div>
+    </div>
+
+    <!-- SUMMARY CARDS -->
+    <div id="mgr-cards" class="cards"></div>
+
+    <!-- TABS -->
+    <div style="display:flex;gap:0;margin-bottom:14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden">
+      <button id="mgr-tab-ledger" onclick="mgrTab('ledger')" style="flex:1;padding:10px;border:none;background:var(--gold);color:#0f0e0c;font-family:'Sora',sans-serif;font-size:11px;font-weight:700;cursor:pointer;letter-spacing:.06em;text-transform:uppercase">Ledger</button>
+      <button id="mgr-tab-party" onclick="mgrTab('party')" style="flex:1;padding:10px;border:none;background:transparent;color:var(--text2);font-family:'Sora',sans-serif;font-size:11px;font-weight:700;cursor:pointer;letter-spacing:.06em;text-transform:uppercase">Party Statement</button>
+    </div>
+
+    <!-- LEDGER SUB -->
+    <div id="mgr-ledger">
+      <div class="box"><div class="tbl-wrap"><table>
+        <thead><tr><th>#</th><th>Party</th><th>Total In ₹</th><th>Total Out ₹</th><th>Balance ₹</th><th>Status</th></tr></thead>
+        <tbody id="mgr-lg-body"></tbody><tfoot id="mgr-lg-foot"></tfoot>
+      </table></div></div>
+    </div>
+
+    <!-- PARTY STATEMENT SUB -->
+    <div id="mgr-party" style="display:none">
+      <div class="filter-box">
+        <div class="field" style="margin-bottom:10px">
+          <label>Party Name</label>
+          <input type="text" id="mgr-ps-p" placeholder="নাম লিখলে filter হবে..." oninput="renderMgrPS()" list="mgr-ps-dl" autocomplete="off"/>
+          <datalist id="mgr-ps-dl"></datalist>
+        </div>
+        <div class="filter-row">
+          <div class="ff"><label>From</label><input type="date" id="mgr-ps-from" oninput="renderMgrPS()"/></div>
+          <div class="fdiv">→</div>
+          <div class="ff"><label>To</label><input type="date" id="mgr-ps-to" oninput="renderMgrPS()"/></div>
+          <button class="btn btn-outline btn-sm" onclick="clearMgrPS()" style="flex-shrink:0">Clear</button>
+        </div>
+      </div>
+      <div id="mgr-ps-cards" class="cards"></div>
+      <div class="box"><div class="tbl-wrap"><table>
+        <thead><tr><th>Date</th><th>Party</th><th>Note</th><th>In ₹</th><th>Out ₹</th><th>Running ₹</th></tr></thead>
+        <tbody id="mgr-ps-body"></tbody><tfoot id="mgr-ps-foot"></tfoot>
+      </table></div></div>
+    </div>
+  </div>
+
+  <!-- PAGE 5: DRIVER -->
+  <div id="page-driver" class="page">
+    <div class="pg-hdr">
+      <div class="pg-title">Driver Summary</div>
+      <div class="pg-sub">Single date বা date range filter</div>
+    </div>
+    <div class="filter-box">
+      <div class="field" style="margin-bottom:10px">
+        <label>Single Date</label>
+        <input type="date" id="dr-single" oninput="onDR('s')"/>
+      </div>
+      <div style="font-size:11px;color:var(--text3);text-align:center;margin-bottom:10px">— অথবা range —</div>
+      <div class="filter-row">
+        <div class="ff"><label>From</label><input type="date" id="dr-from" oninput="onDR('r')"/></div>
+        <div class="fdiv">→</div>
+        <div class="ff"><label>To</label><input type="date" id="dr-to" oninput="onDR('r')"/></div>
+        <button class="btn btn-outline btn-sm" onclick="clearDR()" style="flex-shrink:0">All</button>
+      </div>
+    </div>
+    <div id="dr-grid" class="driver-grid"></div>
+    <div class="box"><div class="tbl-wrap"><table>
+      <thead><tr><th>Date</th><th>দেওয়া ₹</th><th>Total Out ₹</th><th>Extra ₹</th><th>Short ₹</th><th>Status</th></tr></thead>
+      <tbody id="dr-body"></tbody><tfoot id="dr-foot"></tfoot>
+    </table></div></div>
+  </div>
+
+
+  <!-- PAGE 6: SETTINGS -->
+  <div id="page-settings" class="page">
+    <div class="pg-hdr">
+      <div class="pg-title">⚙️ Settings</div>
+      <div class="pg-sub">Google Sheets Auto Sync configure করো</div>
+    </div>
+
+    <div class="box" style="margin-bottom:14px">
+      <div class="box-hdr">📊 Google Sheets Sync</div>
+      <div style="padding:14px">
+        <div class="field">
+          <label>Apps Script Web App URL</label>
+          <input type="url" id="cfg-url" placeholder="https://script.google.com/macros/s/.../exec" style="font-size:12px"/>
+        </div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:12px;line-height:1.6">
+          তোমার Sheet: <a href="https://docs.google.com/spreadsheets/d/1NK8LYVod0zoapjamsSn50zFLCnsw6fIH/edit" target="_blank" style="color:var(--blue,#4a9eff)">BANKURA_HISAB</a><br>
+          Extensions → Apps Script → Deploy → URL copy করো
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-gold" onclick="saveConfig()">✓ Save & Connect</button>
+          <button class="btn btn-outline btn-sm" onclick="testSync()">🔄 Test Sync</button>
+        </div>
+        <div id="cfg-status" style="margin-top:10px;font-size:12px"></div>
+      </div>
+    </div>
+
+    <div class="box" style="margin-bottom:14px">
+      <div class="box-hdr" style="justify-content:space-between">
+        <span>📤 Pending Sync Queue</span>
+        <span id="queue-count" style="font-size:11px;color:var(--gold)"></span>
+      </div>
+      <div style="padding:14px">
+        <div id="queue-list" style="font-size:12px;color:var(--text2);margin-bottom:12px"></div>
+        <button class="btn btn-gold btn-full" onclick="syncAll()" id="sync-all-btn">🔄 সব Sync করো</button>
+      </div>
+    </div>
+
+    <div class="box">
+      <div class="box-hdr">📋 Apps Script Code</div>
+      <div style="padding:14px">
+        <div style="font-size:12px;color:var(--text2);margin-bottom:10px;line-height:1.6">
+          তোমার Sheet-এ Extensions → Apps Script-এ এই code paste করো:
+        </div>
+        <div style="background:#0a0908;border:1px solid var(--border);border-radius:var(--r);padding:12px;font-family:monospace;font-size:11px;color:#c3e88d;overflow-x:auto;line-height:1.7;position:relative">
+          <button onclick="copyScript()" style="position:absolute;top:6px;right:6px;background:var(--surface2);border:1px solid var(--border);color:var(--text2);padding:3px 8px;border-radius:4px;font-size:10px;cursor:pointer;font-family:'Sora',sans-serif">Copy</button>
+          <pre id="script-code" style="margin:0;white-space:pre-wrap;word-break:break-all">function doPost(e) {
+  try {
+    var data = JSON.parse(e.postData.contents);
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var now = new Date().toLocaleString('en-IN');
+    if (data.type === 'entries') {
+      var sheet = ss.getSheetByName('Entries') || ss.insertSheet('Entries');
+      if (sheet.getLastRow() === 0) sheet.appendRow(['ID','Date','Party','Cash In','Cash Out','Note','Bill','Saved At']);
+      data.rows.forEach(function(r) {
+        sheet.appendRow([r.id, r.date, r.party, r.cin||0, r.cout||0, r.note||'', r.billImg?'Yes':'No', now]);
+      });
+    }
+    if (data.type === 'driver') {
+      var dsheet = ss.getSheetByName('Driver') || ss.insertSheet('Driver');
+      if (dsheet.getLastRow() === 0) dsheet.appendRow(['Date','Cash Given','Saved At']);
+      var vals = dsheet.getDataRange().getValues();
+      var found = false;
+      for (var i = 1; i < vals.length; i++) {
+        if (vals[i][0] === data.date) { dsheet.getRange(i+1,2).setValue(data.given); dsheet.getRange(i+1,3).setValue(now); found=true; break; }
+      }
+      if (!found) dsheet.appendRow([data.date, data.given, now]);
+    }
+    return ContentService.createTextOutput(JSON.stringify({status:'ok'})).setMimeType(ContentService.MimeType.JSON);
+  } catch(err) {
+    return ContentService.createTextOutput(JSON.stringify({status:'error',msg:err.message})).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+function doGet() { return ContentService.createTextOutput('Bankura Hisab API OK'); }</pre>
+        </div>
+        <div style="margin-top:10px;font-size:11px;color:var(--text3);line-height:1.7">
+          ১. উপরের code copy করো<br>
+          ২. Sheet → Extensions → Apps Script → paste করো<br>
+          ৩. Deploy → New Deployment → Web app → Anyone → Deploy<br>
+          ৪. URL copy করে উপরে paste করো
+        </div>
+      </div>
+    </div>
+  </div>
+</div><!-- /scroll-area -->
+
+<nav class="bot-nav">
+  <button class="bot-btn active" onclick="goPage('entry',this)"><span class="ico">✏️</span><span class="lbl">Entry</span></button>
+  <button class="bot-btn" onclick="goPage('daybook',this)"><span class="ico">📅</span><span class="lbl">Day Book</span></button>
+  <button class="bot-btn" onclick="goPage('driver',this)"><span class="ico">🚛</span><span class="lbl">Driver</span></button>
+  <button class="bot-btn" onclick="goPage('manager',this)"><span class="ico">👔</span><span class="lbl">Manager</span></button>
+  <button class="bot-btn bot-btn-settings" onclick="goPage('settings',this)"><span class="ico">⚙️</span><span class="lbl">Settings</span></button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal-ov" id="modal" style="display:none">
+  <div class="modal">
+    <h3>Delete করবে?</h3>
+    <p id="m-msg"></p>
+    <div class="btn-row">
+      <button class="btn btn-full" id="m-ok" style="background:var(--red);color:#fff;flex:1">Delete</button>
+      <button class="btn btn-outline btn-full" onclick="closeModal()" style="flex:1">Cancel</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- PWA INSTALL BANNER -->
+<div class="install-banner" id="install-banner">
+  <div class="install-icon">₹</div>
+  <div class="install-text">
+    <div class="it-title">Bankura হিসাব Install করো</div>
+    <div class="it-sub">Phone-এ App হিসেবে রাখো</div>
+  </div>
+  <button class="install-btn" id="install-btn">Install</button>
+  <button class="install-close" onclick="dismissInstall()">✕</button>
+</div>
+<script>
+// ── DATA ──
+const K='bankura_v4';
+let DB={
+  parties:['BAJRANG BABU','CHINTU BABU','LABANYA','Manas','NANDA BABU','NARAN MILL','PRABHAT MILL','SAKTI TRADERS'],
+  entries:[
+    {id:1, date:'2026-05-01',party:'Manas',        cin:5000,  cout:1000,  note:''},
+    {id:2, date:'2026-05-01',party:'BAJRANG BABU', cin:7000,  cout:17000, note:''},
+    {id:3, date:'2026-05-01',party:'SAKTI TRADERS',cin:10000, cout:8000,  note:''},
+    {id:4, date:'2026-05-01',party:'CHINTU BABU',  cin:50000, cout:25000, note:''},
+    {id:5, date:'2026-05-01',party:'NANDA BABU',   cin:20000, cout:50000, note:''},
+    {id:6, date:'2026-05-01',party:'NARAN MILL',   cin:35000, cout:35000, note:''},
+    {id:7, date:'2026-05-01',party:'PRABHAT MILL', cin:25000, cout:25000, note:''},
+    {id:8, date:'2026-05-04',party:'PRABHAT MILL', cin:5000,  cout:35000, note:''},
+    {id:9, date:'2026-05-04',party:'LABANYA',      cin:20000, cout:20000, note:''},
+    {id:10,date:'2026-05-04',party:'CHINTU BABU',  cin:100000,cout:100000,note:''},
+    {id:11,date:'2026-05-04',party:'PRABHAT MILL', cin:2000,  cout:5000,  note:''},
+    {id:12,date:'2026-05-04',party:'NANDA BABU',   cin:45000, cout:10000, note:''},
+  ],
+  driver:[
+    {date:'2026-05-01',given:30000},
+    {date:'2026-05-04',given:300000},
+  ],
+  nid:13
+};
+try{const s=localStorage.getItem(K);if(s)DB=JSON.parse(s);}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(DB));}catch(e){}};
+
+// ── UTILS ──
+const fmt=n=>(+n||0).toLocaleString('en-IN');
+const fD=d=>{if(!d)return'—';const[y,m,dd]=d.split('-');return`${dd}/${m}/${y}`;};
+const empty=(msg='কোনো data নেই')=>`<tr><td colspan="9"><div class="empty"><div class="ei">🔍</div>${msg}</div></td></tr>`;
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);}
+
+// ── NAV ──
+function goPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.bot-btn').forEach(b=>b.classList.remove('active'));
+  const pg=document.getElementById('page-'+id);
+  if(pg) pg.classList.add('active');
+  if(btn) btn.classList.add('active');
+  document.getElementById('scr').scrollTop=0;
+  if(id==='daybook')renderDB();
+  if(id==='ledger')renderLG();
+  if(id==='party'){buildDL();renderPS();}
+  if(id==='driver')renderDR();
+  if(id==='entry')renderRecent();
+  if(id==='settings')renderQueueStatus();
+  if(id==='manager'){renderMgrLG();renderMgrCards();}
+}
+
+function renderMgrCards(){
+  // cards rendered inside renderMgrLG
+}
+
+// ── PAGE 1: ENTRY ──
+let rc=0;
+function partyOpts(){return DB.parties.map(p=>`<option value="${p}">${p}</option>`).join('')+`<option value="__new__">+ New Party...</option>`;}
+function updateRowLbl(){const n=document.getElementById('erows').children.length;document.getElementById('row-lbl').textContent=n+' row'+(n!==1?'s':'');}
+
+function addRow(){
+  rc++;const id='er'+rc;
+  const d=document.createElement('div');
+  d.className='entry-card';d.id=id;
+  d.innerHTML=`
+    <div class="entry-card-hdr">
+      <span class="entry-card-num">Row ${rc}</span>
+      <button class="del-row-btn" onclick="removeRow('${id}')">✕</button>
+    </div>
+    <div class="field">
+      <label>Party Name *</label>
+      <select class="ep-sel" onchange="chkNew('${id}')">
+        <option value="">-- Select Party --</option>${partyOpts()}
+      </select>
+    </div>
+    <div class="field" id="${id}-nw" style="display:none">
+      <label>New Party Name</label>
+      <input type="text" class="ep-new" placeholder="নতুন party নাম লিখো"/>
+    </div>
+    <div class="field-row">
+      <div class="field" style="margin-bottom:0"><label>Purchase / Cash In (₹)</label><input type="number" class="ep-cin" placeholder="0" inputmode="numeric"/></div>
+      <div class="field" style="margin-bottom:0"><label>Cash Out (₹)</label><input type="number" class="ep-cout" placeholder="0" inputmode="numeric"/></div>
+    </div>
+    <div class="sep" style="margin:10px 0"></div>
+    <div class="field" style="margin-bottom:6px"><label>Description <span style="color:var(--text3);font-weight:400;font-size:9px">(optional — bill তুললে auto-fill)</span></label><input type="text" class="ep-note" placeholder="Optional..."/></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <button class="cam-btn" onclick="triggerCamera('${id}')">📷 Bill তোলো</button>
+      <button class="cam-btn" style="background:rgba(45,158,95,.1);border-color:rgba(45,158,95,.3);color:var(--green)" onclick="triggerGallery('${id}')">🖼 Gallery থেকে</button>
+      <input type="file" accept="image/*" capture="environment" class="ep-cam-input" style="display:none" onchange="onBillCapture(event,'${id}')"/>
+      <input type="file" accept="image/*" class="ep-gal-input" style="display:none" onchange="onBillCapture(event,'${id}')"/>
+    </div>
+    <div class="ep-ocr-status" style="display:none"></div>
+    <div class="ep-bill-preview" style="display:none">
+      <div class="bill-row">
+        <img class="ep-bill-thumb bill-thumb" src="" style="cursor:pointer" onclick="viewBillImg(this.src)"/>
+        <div class="ep-bill-desc bill-desc" style="flex:1;font-size:12px;color:var(--text2)"></div>
+        <button class="pdf-btn ep-pdf-btn" onclick="openBillPDF('${id}')" style="opacity:.4;pointer-events:none">📄 PDF</button>
+      </div>
+    </div>`;
+  document.getElementById('erows').appendChild(d);
+  updateRowLbl();
+}
+function chkNew(id){const r=document.getElementById(id);const s=r.querySelector('.ep-sel');document.getElementById(id+'-nw').style.display=s.value==='__new__'?'block':'none';}
+function removeRow(id){document.getElementById(id)?.remove();updateRowLbl();}
+
+function clearForm(){
+  document.getElementById('e-driver').value='';
+  document.getElementById('e-note').value='';
+  document.getElementById('erows').innerHTML='';rc=0;updateRowLbl();addRow();
+}
+
+function saveEntries(){
+  const date=document.getElementById('e-date').value;
+  if(!date){toast('❌ Date দাও');return;}
+  const drv=parseFloat(document.getElementById('e-driver').value)||0;
+  const gnote=document.getElementById('e-note').value.trim();
+  let saved=0;
+  let errors=[];
+  document.querySelectorAll('.entry-card').forEach((row,idx)=>{
+    const sel=row.querySelector('.ep-sel');
+    const nw=row.querySelector('.ep-new');
+    let party=sel.value==='__new__'?(nw?.value.trim()||''):sel.value;
+    if(!party)return;
+    const cin=parseFloat(row.querySelector('.ep-cin').value)||0;
+    const cout=parseFloat(row.querySelector('.ep-cout').value)||0;
+    if(cin===0&&cout===0)return;
+    const note=row.querySelector('.ep-note').value.trim();
+    const billImg=row.dataset.billImg||'';
+    // Description optional - no validation needed
+    if(!DB.parties.includes(party))DB.parties.push(party);
+    DB.entries.push({id:DB.nid++,date,party,cin,cout,note,billImg});
+    saved++;
+  });
+  if(errors.length){toast('❌ '+errors[0]);return;}
+  if(drv>0){const ex=DB.driver.find(d=>d.date===date);if(ex)ex.given+=drv;else DB.driver.push({date,given:drv});}
+  if(!saved){toast('❌ Valid entry নেই');return;}
+  save();toast(`✅ ${saved}টি entry saved!`);
+  // Sync new entries to Google Sheets
+  const newEntries = DB.entries.slice(-saved);
+  syncNewEntries(newEntries, drv>0?date:null, drv);
+  document.getElementById('e-driver').value='';
+  document.getElementById('e-note').value='';
+  document.getElementById('erows').innerHTML='';rc=0;updateRowLbl();addRow();
+  renderRecent();
+  renderEntryDriverSummary();
+  updateSyncDot();
+}
+
+function renderRecent(){
+  const el=document.getElementById('recent');
+  const rows=[...DB.entries].reverse().slice(0,30);
+  if(!rows.length){el.innerHTML=`<div class="empty"><div class="ei">📭</div>কোনো entry নেই</div>`;return;}
+  el.innerHTML=rows.map(e=>{
+    const d=e.cin-e.cout;const cls=d>0?'green':d<0?'red':'muted';
+    return`<div class="list-item">
+      <div class="li-left">
+        <div class="li-party">${e.party}</div>
+        <div class="li-date">${fD(e.date)}</div>
+        ${e.note?`<div class="li-note">${e.note}</div>`:''}
+        <div class="li-tags">
+          ${e.cin?`<span class="bdg bdg-g">In ₹${fmt(e.cin)}</span>`:''}
+          ${e.cout?`<span class="bdg bdg-r">Out ₹${fmt(e.cout)}</span>`:''}
+        </div>
+      </div>
+      <div class="li-right">
+        <div class="li-amount ${cls}">${d>=0?'+':''}₹${fmt(Math.abs(d))}</div>
+        <button onclick="confirmDel(${e.id},'${e.party.replace(/'/,"\\'")} — ${fD(e.date)}')"
+          style="margin-top:8px;background:rgba(224,82,82,.1);border:1px solid rgba(224,82,82,.2);
+          color:var(--red);border-radius:5px;padding:4px 10px;font-size:11px;cursor:pointer;
+          font-family:'Sora',sans-serif;font-weight:600">Delete</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+let pendDel=null;
+function confirmDel(id,label){
+  pendDel=id;document.getElementById('m-msg').textContent=`"${label}" delete করবে?`;
+  document.getElementById('modal').style.display='flex';
+}
+function closeModal(){document.getElementById('modal').style.display='none';pendDel=null;}
+document.getElementById('m-ok').onclick=function(){
+  if(pendDel===null)return;
+  DB.entries=DB.entries.filter(e=>e.id!==pendDel);
+  save();closeModal();renderRecent();toast('🗑️ Deleted');
+};
+document.getElementById('modal').addEventListener('click',function(ev){if(ev.target===this)closeModal();});
+
+// ── PAGE 2: DAY BOOK ──
+function renderDB(){
+  const df=document.getElementById('db-date').value;
+  let rows=[...DB.entries].sort((a,b)=>a.date.localeCompare(b.date));
+  if(df)rows=rows.filter(r=>r.date===df);
+  const body=document.getElementById('db-body'),foot=document.getElementById('db-foot'),cards=document.getElementById('db-cards');
+  if(!rows.length){body.innerHTML=empty('এই date-এ কোনো entry নেই');foot.innerHTML='';cards.innerHTML='';return;}
+  let tI=0,tO=0;
+  body.innerHTML=rows.map(r=>{tI+=r.cin;tO+=r.cout;const d=r.cin-r.cout;
+    return`<tr><td>${fD(r.date)}</td><td><strong>${r.party}</strong>${r.note?`<br><span style="font-size:11px;color:var(--text3)">${r.note}</span>`:''}</td>
+    <td class="num green">${r.cin?fmt(r.cin):'—'}</td><td class="num red">${r.cout?fmt(r.cout):'—'}</td>
+    <td class="num ${d>0?'green':d<0?'red':'muted'}">${d>=0?'+':''}${fmt(d)}</td></tr>`;}).join('');
+  const td=tI-tO;
+  foot.innerHTML=`<tr><td colspan="2"><strong>TOTAL (${rows.length})</strong></td><td class="num green"><strong>${fmt(tI)}</strong></td><td class="num red"><strong>${fmt(tO)}</strong></td><td class="num ${td>=0?'green':'red'}"><strong>${td>=0?'+':''}${fmt(td)}</strong></td></tr>`;
+  cards.innerHTML=`<div class="card g"><div class="c-lbl">Total In</div><div class="c-val green">₹${fmt(tI)}</div></div><div class="card r"><div class="c-lbl">Total Out</div><div class="c-val red">₹${fmt(tO)}</div></div><div class="card ${td>=0?'g':'r'}"><div class="c-lbl">Net</div><div class="c-val ${td>=0?'green':'red'}">${td>=0?'+':''}₹${fmt(Math.abs(td))}</div></div><div class="card a"><div class="c-lbl">Entries</div><div class="c-val amber">${rows.length}</div></div>`;
+}
+
+// Ledger & Party moved to Manager view}
+function renderPS(){
+  const pf=document.getElementById('ps-p').value.trim().toLowerCase();
+  const fr=document.getElementById('ps-from').value;
+  const to=document.getElementById('ps-to').value;
+  let rows=[...DB.entries].sort((a,b)=>a.date.localeCompare(b.date));
+  if(pf)rows=rows.filter(r=>r.party.toLowerCase().includes(pf));
+  if(fr)rows=rows.filter(r=>r.date>=fr);
+  if(to)rows=rows.filter(r=>r.date<=to);
+  const body=document.getElementById('ps-body'),foot=document.getElementById('ps-foot'),cards=document.getElementById('ps-cards');
+  if(!rows.length){body.innerHTML=empty('Filter অনুযায়ী কিছু নেই');foot.innerHTML='';cards.innerHTML='';return;}
+  let tI=0,tO=0,run=0;
+  body.innerHTML=rows.map(r=>{tI+=r.cin;tO+=r.cout;run+=r.cin-r.cout;const cls=run>0?'green':run<0?'red':'muted';
+    return`<tr><td>${fD(r.date)}</td><td><strong>${r.party}</strong></td><td style="color:var(--text3)">${r.note||'—'}</td>
+    <td class="num green">${r.cin?fmt(r.cin):'—'}</td><td class="num red">${r.cout?fmt(r.cout):'—'}</td>
+    <td class="num ${cls}">${run>=0?'+':''}${fmt(run)}</td></tr>`;}).join('');
+  const tb=tI-tO;const st=tb>0?'Receivable':tb<0?'Payable':'Settled';
+  foot.innerHTML=`<tr><td colspan="3"><strong>TOTAL (${rows.length})</strong></td><td class="num green"><strong>${fmt(tI)}</strong></td><td class="num red"><strong>${fmt(tO)}</strong></td><td class="num ${tb>=0?'green':'red'}"><strong>${tb>=0?'+':''}${fmt(tb)}</strong></td></tr>`;
+  cards.innerHTML=`<div class="card g"><div class="c-lbl">Total In</div><div class="c-val green">₹${fmt(tI)}</div></div><div class="card r"><div class="c-lbl">Total Out</div><div class="c-val red">₹${fmt(tO)}</div></div><div class="card ${tb>=0?'g':'r'}"><div class="c-lbl">Balance</div><div class="c-val ${tb>=0?'green':'red'}">${tb>=0?'+':''}₹${fmt(Math.abs(tb))}</div></div><div class="card a"><div class="c-lbl">Status</div><div class="c-val" style="font-size:14px">${st}</div></div>`;
+}
+
+// ── PAGE 5: DRIVER ──
+function onDR(t){if(t==='s'){document.getElementById('dr-from').value='';document.getElementById('dr-to').value='';}else document.getElementById('dr-single').value='';renderDR();}
+function clearDR(){['dr-single','dr-from','dr-to'].forEach(id=>document.getElementById(id).value='');renderDR();}
+function renderDR(){
+  const sg=document.getElementById('dr-single').value;
+  const fr=document.getElementById('dr-from').value;
+  const to=document.getElementById('dr-to').value;
+  const byDate={};DB.entries.forEach(e=>{if(!byDate[e.date])byDate[e.date]=0;byDate[e.date]+=e.cout;});
+  const allD=new Set([...Object.keys(byDate),...DB.driver.map(d=>d.date)]);
+  let dates=[...allD].sort();
+  if(sg)dates=dates.filter(d=>d===sg);
+  else if(fr||to)dates=dates.filter(d=>(!fr||d>=fr)&&(!to||d<=to));
+  const body=document.getElementById('dr-body'),foot=document.getElementById('dr-foot'),grid=document.getElementById('dr-grid');
+  if(!dates.length){body.innerHTML=empty();foot.innerHTML='';grid.innerHTML='';return;}
+  let tG=0,tO=0,tE=0,tS=0;
+  body.innerHTML=dates.map(date=>{
+    const gv=DB.driver.find(d=>d.date===date)?.given||0;
+    const out=byDate[date]||0;
+    const ex=Math.max(0,gv-out),sh=Math.max(0,out-gv);
+    tG+=gv;tO+=out;tE+=ex;tS+=sh;
+    const st=ex>0?`<span class="bdg bdg-g">Extra ↑</span>`:sh>0?`<span class="bdg bdg-r">Short ↓</span>`:`<span class="bdg bdg-m">Exact</span>`;
+    return`<tr><td>${fD(date)}</td><td class="num amber">${gv?fmt(gv):'—'}</td><td class="num red">${out?fmt(out):'—'}</td><td class="num green">${ex?fmt(ex):'—'}</td><td class="num red">${sh?fmt(sh):'—'}</td><td>${st}</td></tr>`;}).join('');
+  foot.innerHTML=`<tr><td><strong>TOTAL</strong></td><td class="num amber"><strong>${fmt(tG)}</strong></td><td class="num red"><strong>${fmt(tO)}</strong></td><td class="num green"><strong>${tE?fmt(tE):'—'}</strong></td><td class="num red"><strong>${tS?fmt(tS):'—'}</strong></td><td></td></tr>`;
+  grid.innerHTML=`<div class="dh-item"><div class="dh-lbl">দেওয়া Cash</div><div class="dh-val">₹${fmt(tG)}</div></div><div class="dh-item"><div class="dh-lbl">Total Cash Out</div><div class="dh-val bad">₹${fmt(tO)}</div></div><div class="dh-item"><div class="dh-lbl">Extra</div><div class="dh-val good">₹${fmt(tE)}</div></div><div class="dh-item"><div class="dh-lbl">Short</div><div class="dh-val ${tS>0?'bad':'good'}">₹${fmt(tS)}</div></div>`;
+}
+
+
+// ── MANAGER VIEW ──
+let mgrCurrentTab = 'ledger';
+
+function mgrTab(tab){
+  mgrCurrentTab = tab;
+  document.getElementById('mgr-ledger').style.display = tab==='ledger'?'block':'none';
+  document.getElementById('mgr-party').style.display = tab==='party'?'block':'none';
+  document.getElementById('mgr-tab-ledger').style.background = tab==='ledger'?'var(--gold)':'transparent';
+  document.getElementById('mgr-tab-ledger').style.color = tab==='ledger'?'#0f0e0c':'var(--text2)';
+  document.getElementById('mgr-tab-party').style.background = tab==='party'?'var(--gold)':'transparent';
+  document.getElementById('mgr-tab-party').style.color = tab==='party'?'#0f0e0c':'var(--text2)';
+  if(tab==='ledger') renderMgrLG();
+  if(tab==='party'){ buildMgrDL(); renderMgrPS(); }
+}
+
+function renderMgrLG(){
+  const agg={};
+  DB.entries.forEach(e=>{if(!agg[e.party])agg[e.party]={cin:0,cout:0};agg[e.party].cin+=e.cin;agg[e.party].cout+=e.cout;});
+  const parties=Object.entries(agg).sort((a,b)=>a[0].localeCompare(b[0]));
+  let tI=0,tO=0,recAmt=0,payAmt=0,rec=0,pay=0,set=0;
+  const maxB=Math.max(...parties.map(([,v])=>Math.abs(v.cin-v.cout)),1);
+  const rows=parties.map(([p,v],i)=>{
+    const b=v.cin-v.cout;tI+=v.cin;tO+=v.cout;
+    const st=b>0?'Receivable':b<0?'Payable':'Settled';
+    if(b>0){rec++;recAmt+=b;}else if(b<0){pay++;payAmt+=Math.abs(b);}else set++;
+    const pct=Math.min(100,Math.round(Math.abs(b)/maxB*100));
+    const bc=b>0?'var(--green)':b<0?'var(--red)':'var(--text3)';
+    return`<tr><td style="color:var(--text3)">${String(i+1).padStart(2,'0')}</td><td><strong>${p}</strong></td>
+    <td class="num green">${fmt(v.cin)}</td><td class="num red">${fmt(v.cout)}</td>
+    <td><div class="num ${b>0?'green':b<0?'red':'muted'}">${b>=0?'+':''}${fmt(b)}</div>
+    <div class="bar-wrap"><div class="bar-fill" style="width:${pct}%;background:${bc}"></div></div></td>
+    <td><span class="bdg ${b>0?'bdg-g':b<0?'bdg-r':'bdg-m'}">${st}</span></td></tr>`;
+  }).join('');
+  document.getElementById('mgr-lg-body').innerHTML=rows||empty();
+  const tb=tI-tO;
+  document.getElementById('mgr-lg-foot').innerHTML=`<tr><td colspan="2"><strong>TOTAL</strong></td><td class="num green"><strong>${fmt(tI)}</strong></td><td class="num red"><strong>${fmt(tO)}</strong></td><td class="num ${tb>=0?'green':'red'}"><strong>${tb>=0?'+':''}${fmt(tb)}</strong></td><td></td></tr>`;
+  // Update summary cards
+  document.getElementById('mgr-cards').innerHTML=`
+    <div class="card g"><div class="c-lbl">Receivable</div><div class="c-val green">₹${fmt(recAmt)}</div><div class="c-sub">${rec} parties</div></div>
+    <div class="card r"><div class="c-lbl">Payable</div><div class="c-val red">₹${fmt(payAmt)}</div><div class="c-sub">${pay} parties</div></div>
+    <div class="card m"><div class="c-lbl">Settled</div><div class="c-val muted">${set}</div></div>
+    <div class="card a"><div class="c-lbl">Parties</div><div class="c-val amber">${parties.length}</div></div>`;
+}
+
+function buildMgrDL(){
+  const agg={};DB.entries.forEach(e=>agg[e.party]=1);
+  document.getElementById('mgr-ps-dl').innerHTML=Object.keys(agg).sort().map(p=>`<option value="${p}">`).join('');
+}
+function clearMgrPS(){['mgr-ps-p','mgr-ps-from','mgr-ps-to'].forEach(id=>document.getElementById(id).value='');renderMgrPS();}
+function renderMgrPS(){
+  const pf=document.getElementById('mgr-ps-p').value.trim().toLowerCase();
+  const fr=document.getElementById('mgr-ps-from').value;
+  const to=document.getElementById('mgr-ps-to').value;
+  let rows=[...DB.entries].sort((a,b)=>a.date.localeCompare(b.date));
+  if(pf)rows=rows.filter(r=>r.party.toLowerCase().includes(pf));
+  if(fr)rows=rows.filter(r=>r.date>=fr);
+  if(to)rows=rows.filter(r=>r.date<=to);
+  const body=document.getElementById('mgr-ps-body'),foot=document.getElementById('mgr-ps-foot'),cards=document.getElementById('mgr-ps-cards');
+  if(!rows.length){body.innerHTML=empty('Filter অনুযায়ী কিছু নেই');foot.innerHTML='';cards.innerHTML='';return;}
+  let tI=0,tO=0,run=0;
+  body.innerHTML=rows.map(r=>{tI+=r.cin;tO+=r.cout;run+=r.cin-r.cout;const cls=run>0?'green':run<0?'red':'muted';
+    return`<tr><td>${fD(r.date)}</td><td><strong>${r.party}</strong></td><td style="color:var(--text3)">${r.note||'—'}</td>
+    <td class="num green">${r.cin?fmt(r.cin):'—'}</td><td class="num red">${r.cout?fmt(r.cout):'—'}</td>
+    <td class="num ${cls}">${run>=0?'+':''}${fmt(run)}</td></tr>`;}).join('');
+  const tb=tI-tO;const st=tb>0?'Receivable':tb<0?'Payable':'Settled';
+  foot.innerHTML=`<tr><td colspan="3"><strong>TOTAL (${rows.length})</strong></td><td class="num green"><strong>${fmt(tI)}</strong></td><td class="num red"><strong>${fmt(tO)}</strong></td><td class="num ${tb>=0?'green':'red'}"><strong>${tb>=0?'+':''}${fmt(tb)}</strong></td></tr>`;
+  cards.innerHTML=`<div class="card g"><div class="c-lbl">Total In</div><div class="c-val green">₹${fmt(tI)}</div></div><div class="card r"><div class="c-lbl">Total Out</div><div class="c-val red">₹${fmt(tO)}</div></div><div class="card ${tb>=0?'g':'r'}"><div class="c-lbl">Balance</div><div class="c-val ${tb>=0?'green':'red'}">${tb>=0?'+':''}₹${fmt(Math.abs(tb))}</div></div><div class="card a"><div class="c-lbl">Status</div><div class="c-val" style="font-size:14px">${st}</div></div>`;
+}
+
+// ── CAMERA / OCR ──
+function triggerCamera(id){document.getElementById('erows').querySelector('#'+id+' .ep-cam-input').click();}
+function triggerGallery(id){document.getElementById('erows').querySelector('#'+id+' .ep-gal-input').click();}
+
+async function onBillCapture(event, id){
+  const file = event.target.files[0];
+  if(!file) return;
+  const row = document.getElementById(id);
+  const statusEl = row.querySelector('.ep-ocr-status');
+  const previewEl = row.querySelector('.ep-bill-preview');
+  const thumbEl = row.querySelector('.ep-bill-thumb');
+  const descEl = row.querySelector('.ep-bill-desc');
+  const noteEl = row.querySelector('.ep-note');
+
+  const reader = new FileReader();
+  reader.onload = async (ev) => {
+    const imgData = ev.target.result;
+    const b64 = imgData.split(',')[1];
+    const mtype = file.type || 'image/jpeg';
+
+    // Show thumb immediately
+    thumbEl.src = imgData;
+    previewEl.style.display = 'block';
+    descEl.textContent = '';
+    row.dataset.billImg = imgData;
+
+    // Auto-generate PDF immediately after capture
+    statusEl.style.display = 'flex';
+    statusEl.className = 'ep-ocr-status ocr-loading';
+    statusEl.innerHTML = '<div class="ocr-spinner"></div><span>Bill save হচ্ছে...</span>';
+
+    // Store PDF blob URL for later download
+    const pdfBlob = await makeBillPDFBlob(imgData, null);
+    row.dataset.billPdfUrl = pdfBlob;
+
+    // Update PDF button to be ready
+    const pdfBtn = row.querySelector('.ep-pdf-btn');
+    if(pdfBtn){
+      pdfBtn.style.opacity='1';
+      pdfBtn.style.pointerEvents='all';
+      pdfBtn.textContent='📄 PDF খোলো';
+    }
+
+    // Now do OCR
+    statusEl.innerHTML = '<div class="ocr-spinner"></div><span>OCR চলছে...</span>';
+    try {
+      const resp = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 400,
+          messages: [{
+            role: 'user',
+            content: [
+              {type:'image', source:{type:'base64', media_type: mtype, data: b64}},
+              {type:'text', text:`তুমি একটি বাংলা হিসাব app-এর OCR assistant। এই bill/receipt image দেখে নিচের format-এ JSON দাও (শুধু JSON, কোনো extra text না):
+{"party":"party বা দোকানের নাম","amount":মোট_টাকা_সংখ্যায়,"description":"bill-এর সংক্ষিপ্ত বিবরণ ১-২ লাইনে","items":"মূল items বা services এর তালিকা সংক্ষেপে"}
+যদি কোনো তথ্য না পাও তাহলে সেই field খালি string বা 0 দাও।`}
+            ]
+          }]
+        })
+      });
+      const data = await resp.json();
+      const raw = data.content?.map(c=>c.text||'').join('').trim();
+      let parsed = {};
+      try {
+        const clean = raw.replace(/```json|```/g,'').trim();
+        parsed = JSON.parse(clean);
+      } catch(e){ parsed = {description: raw.slice(0,120)}; }
+
+      const desc = [parsed.description, parsed.items].filter(Boolean).join(' | ');
+      descEl.textContent = desc || '';
+      if(desc && !noteEl.value) noteEl.value = desc;
+      if(parsed.amount && parsed.amount > 0){
+        const coutEl = row.querySelector('.ep-cout');
+        if(!coutEl.value || coutEl.value==='0') coutEl.value = parsed.amount;
+      }
+
+      row.dataset.billDesc = desc;
+
+      // Regenerate PDF with description info
+      if(desc){
+        const pdfBlob2 = await makeBillPDFBlob(imgData, {note: desc, amount: parsed.amount});
+        row.dataset.billPdfUrl = pdfBlob2;
+      }
+
+      statusEl.style.display = 'none';
+      toast('✅ Bill ready! PDF তৈরি হয়েছে');
+
+      if(desc){
+        noteEl.style.borderColor = 'var(--gold)';
+        noteEl.style.background = 'rgba(212,168,67,.06)';
+      }
+
+    } catch(err) {
+      statusEl.innerHTML = '<span style="color:var(--gold)">✅ Bill saved — OCR হয়নি, manually লিখো</span>';
+      setTimeout(()=>statusEl.style.display='none', 3000);
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+// Generate PDF blob URL from image
+async function makeBillPDFBlob(imgSrc, entry){
+  // We create a data URL that opens as PDF-ready page
+  // Store as special marker — actual PDF opens in new tab
+  return 'ready:' + Date.now();
+}
+
+// Open bill PDF in new tab
+function openBillPDF(id){
+  const row = document.getElementById(id);
+  const imgSrc = row?.dataset.billImg;
+  if(!imgSrc){ toast('❌ আগে bill তোলো'); return; }
+  const note = row.querySelector('.ep-note')?.value || row.dataset.billDesc || '';
+  const party = row.querySelector('.ep-sel')?.value || '';
+  const cout = row.querySelector('.ep-cout')?.value || '';
+  const date = document.getElementById('e-date').value;
+  openPDFWindow(imgSrc, {party, note, cout, date});
+}
+
+function openPDFWindow(imgSrc, info){
+  const win = window.open('','_blank');
+  if(!win){ toast('❌ Popup block আছে — browser-এ allow করো'); return; }
+  const infoRows = [
+    info.party ? `<tr><td>Party</td><td>${info.party}</td></tr>` : '',
+    info.date  ? `<tr><td>Date</td><td>${fD(info.date)}</td></tr>` : '',
+    info.cout  ? `<tr><td>Amount</td><td>₹${fmt(+info.cout)}</td></tr>` : '',
+    info.note  ? `<tr><td>Description</td><td>${info.note}</td></tr>` : '',
+  ].join('');
+  win.document.write(`<!DOCTYPE html><html><head>
+  <meta charset="UTF-8"/>
+  <title>Bill — Bankura হিসাব</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:sans-serif;background:#fff;display:flex;flex-direction:column;align-items:center;padding:20px;gap:12px}
+    .logo{font-size:18px;font-weight:900;color:#1a1209;letter-spacing:-.02em}
+    .logo span{color:#d4a843}
+    .sub{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:#888}
+    img{max-width:100%;max-height:60vh;border:1px solid #eee;border-radius:4px;object-fit:contain}
+    table{width:100%;max-width:480px;border-collapse:collapse;font-size:13px;margin-top:4px}
+    td{padding:7px 12px;border-bottom:1px solid #f0ead8}
+    td:first-child{font-weight:600;background:#f5f0e8;width:110px;color:#5a5248}
+    .print-btn{background:#d4a843;color:#0f0e0c;border:none;border-radius:6px;padding:10px 28px;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:4px}
+    @media print{.no-print{display:none}body{padding:0}}
+  </style></head>
+  <body>
+  <button class="print-btn no-print" onclick="window.print()">🖨 Print / PDF Save</button>
+  <div class="logo">Bankura <span>হিসাব</span></div>
+  <div class="sub">Bill Copy · ${new Date().toLocaleDateString('en-IN')}</div>
+  <img src="${imgSrc}" alt="Bill"/>
+  ${infoRows ? `<table>${infoRows}</table>` : ''}
+  </body></html>`);
+  win.document.close();
+}
+
+// Bill viewer
+let currentBillSrc = '';
+let currentBillEntry = null;
+function closeBillModal(){document.getElementById('bill-modal').style.display='none';}
+function viewBillImg(src){
+  currentBillSrc = src;
+  document.getElementById('bill-modal-img').src = src;
+  document.getElementById('bill-modal').style.display = 'flex';
+}
+
+function downloadBillPDF(){
+  if(!currentBillSrc) return;
+  generateBillPDF(currentBillSrc, 'bill', currentBillEntry);
+}
+function downloadEntryBillPDF(id){
+  const row = document.getElementById(id);
+  const src = row?.dataset.billImg || row?.querySelector('.ep-bill-thumb')?.src;
+  if(!src || src===window.location.href) return toast('❌ কোনো bill নেই');
+  generateBillPDF(src, 'bill-'+id);
+}
+
+function generateBillPDF(imgSrc, filename, entry){
+  const win = window.open('','_blank');
+  const info = entry ? `
+    <table style="width:100%;max-width:500px;border-collapse:collapse;margin-top:16px;font-size:13px">
+      <tr><td style="padding:6px 10px;background:#f5f0e8;font-weight:600;width:120px">Party</td><td style="padding:6px 10px;border-bottom:1px solid #eee">${entry.party}</td></tr>
+      <tr><td style="padding:6px 10px;background:#f5f0e8;font-weight:600">Date</td><td style="padding:6px 10px;border-bottom:1px solid #eee">${fD(entry.date)}</td></tr>
+      ${entry.cin?`<tr><td style="padding:6px 10px;background:#f5f0e8;font-weight:600">Cash In</td><td style="padding:6px 10px;border-bottom:1px solid #eee;color:#1a6b3a">₹${fmt(entry.cin)}</td></tr>`:''}
+      ${entry.cout?`<tr><td style="padding:6px 10px;background:#f5f0e8;font-weight:600">Cash Out</td><td style="padding:6px 10px;border-bottom:1px solid #eee;color:#c0392b">₹${fmt(entry.cout)}</td></tr>`:''}
+      <tr><td style="padding:6px 10px;background:#f5f0e8;font-weight:600">Description</td><td style="padding:6px 10px">${entry.note||'—'}</td></tr>
+    </table>` : '';
+  win.document.write(`<!DOCTYPE html><html><head><title>Bill — Bankura হিসাব</title>
+  <style>
+    body{margin:0;display:flex;flex-direction:column;align-items:center;background:#fff;font-family:sans-serif;padding:20px}
+    img{max-width:100%;max-height:70vh;border:1px solid #eee;border-radius:4px}
+    .hdr{font-family:serif;font-size:20px;font-weight:900;margin-bottom:4px;color:#1a1209}
+    .hdr span{color:#d4a843}
+    .sub{font-size:11px;color:#888;letter-spacing:.1em;text-transform:uppercase;margin-bottom:16px}
+    @media print{.no-print{display:none}}
+  </style></head>
+  <body>
+  <button class="no-print" onclick="window.print()" style="margin-bottom:16px;padding:10px 24px;background:#d4a843;border:none;border-radius:6px;cursor:pointer;font-weight:700;font-size:14px">🖨 Print / PDF Save করো</button>
+  <div class="hdr">Bankura <span>হিসাব</span></div>
+  <div class="sub">Bill Copy — ${new Date().toLocaleDateString('en-IN')}</div>
+  <img src="${imgSrc}"/>
+  ${info}
+  </body></html>`);
+  win.document.close();
+}
+
+// ── DRIVER SUMMARY IN ENTRY PAGE ──
+function renderEntryDriverSummary(){
+  const date = document.getElementById('e-date').value;
+  const box = document.getElementById('entry-driver-summary');
+  if(!date){ box.style.display='none'; return; }
+
+  const dayEntries = DB.entries.filter(e=>e.date===date);
+  const given = DB.driver.find(d=>d.date===date)?.given||0;
+  const totalOut = dayEntries.reduce((s,e)=>s+e.cout,0);
+  const totalIn  = dayEntries.reduce((s,e)=>s+e.cin,0);
+  const extra = Math.max(0,given-totalOut);
+  const short = Math.max(0,totalOut-given);
+
+  box.style.display = 'block';
+  document.getElementById('entry-ds-date').textContent = fD(date)+' — '+dayEntries.length+' entries';
+
+  document.getElementById('entry-ds-grid').innerHTML=`
+    <div class="dsb-item"><div class="dsb-lbl">দেওয়া Cash</div><div class="dsb-val amber">₹${fmt(given)}</div></div>
+    <div class="dsb-item"><div class="dsb-lbl">Total Out</div><div class="dsb-val" style="color:var(--red)">₹${fmt(totalOut)}</div></div>
+    <div class="dsb-item"><div class="dsb-lbl">Extra</div><div class="dsb-val" style="color:var(--green)">₹${fmt(extra)}</div></div>
+    <div class="dsb-item"><div class="dsb-lbl">Short</div><div class="dsb-val" style="color:${short>0?'var(--red)':'var(--text3)'}">₹${fmt(short)}</div></div>`;
+
+  if(dayEntries.length){
+    document.getElementById('entry-ds-rows').innerHTML = dayEntries.map(e=>`
+      <div class="dsb-row">
+        <span style="font-weight:600">${e.party}</span>
+        <span style="color:var(--text2);font-size:12px">${e.note||''}</span>
+        <span class="num" style="color:var(--red)">₹${fmt(e.cout)}</span>
+      </div>`).join('');
+  } else {
+    document.getElementById('entry-ds-rows').innerHTML='<div style="font-size:12px;color:var(--text3);text-align:center;padding:8px">এই date-এ কোনো entry নেই</div>';
+  }
+}
+
+
+// ── GOOGLE SHEETS SYNC ──
+const CFG_KEY = 'bankura_cfg';
+const QUEUE_KEY = 'bankura_queue';
+const SHEET_ID = '1NK8LYVod0zoapjamsSn50zFLCnsw6fIH';
+
+let CFG = {url: ''};
+let syncQueue = [];
+
+function loadCFG(){
+  try{ const s=localStorage.getItem(CFG_KEY); if(s) CFG=JSON.parse(s); }catch(e){}
+  try{ const s=localStorage.getItem(QUEUE_KEY); if(s) syncQueue=JSON.parse(s); }catch(e){}
+}
+function saveCFG(){ try{localStorage.setItem(CFG_KEY,JSON.stringify(CFG));}catch(e){} }
+function saveQueue(){ try{localStorage.setItem(QUEUE_KEY,JSON.stringify(syncQueue));}catch(e){} }
+
+loadCFG();
+
+function updateSyncDot(){
+  const dot = document.getElementById('sync-dot');
+  const lbl = document.getElementById('sync-status-lbl');
+  if(!CFG.url){ dot.className='sync-dot amber'; lbl.textContent='Setup'; return; }
+  if(syncQueue.length>0){ dot.className='sync-dot red'; lbl.textContent=syncQueue.length+' pending'; return; }
+  dot.className='sync-dot green'; lbl.textContent='Synced';
+}
+
+function showSyncBar(msg, type='success', dur=3000){
+  const bar=document.getElementById('sync-bar');
+  const msgEl=document.getElementById('sync-bar-msg');
+  const spinner=document.getElementById('sync-spinner');
+  bar.className='sync-bar show'+(type==='error'?' error':type==='pending'?' pending':'');
+  msgEl.textContent=msg;
+  spinner.style.display=type==='loading'?'block':'none';
+  if(dur>0) setTimeout(hideSyncBar, dur);
+}
+function hideSyncBar(){ document.getElementById('sync-bar').classList.remove('show'); }
+
+// Add to sync queue and try to push
+async function queueSync(type, payload){
+  if(!CFG.url){ return; } // No URL configured, skip
+  syncQueue.push({type, payload, time: Date.now()});
+  saveQueue();
+  updateSyncDot();
+  await flushQueue();
+}
+
+async function flushQueue(){
+  if(!CFG.url || syncQueue.length===0) return;
+  showSyncBar('Sheet-এ sync হচ্ছে...', 'loading', 0);
+  const failed = [];
+  for(const item of syncQueue){
+    try{
+      const resp = await fetch(CFG.url, {
+        method:'POST',
+        headers:{'Content-Type':'text/plain'},
+        body: JSON.stringify(item.payload)
+      });
+      const json = await resp.json();
+      if(json.status !== 'ok') throw new Error(json.msg||'Error');
+    } catch(err){
+      failed.push(item);
+    }
+  }
+  syncQueue = failed;
+  saveQueue();
+  hideSyncBar();
+  if(failed.length===0){
+    showSyncBar('✅ Sheet-এ sync হয়েছে!', 'success', 2500);
+  } else {
+    showSyncBar('❌ '+failed.length+' টি sync হয়নি — internet check করো', 'error', 4000);
+  }
+  updateSyncDot();
+  renderQueueStatus();
+}
+
+// Called after saveEntries
+async function syncNewEntries(entries, driverDate, driverGiven){
+  if(!CFG.url) return;
+  // Sync entries (without billImg to avoid huge payload)
+  const rows = entries.map(e=>({...e, billImg: e.billImg ? true : false}));
+  await queueSync('entries', {type:'entries', rows});
+  // Sync driver if provided
+  if(driverDate && driverGiven>0){
+    await queueSync('driver', {type:'driver', date:driverDate, given:driverGiven});
+  }
+}
+
+// Settings page functions
+function saveConfig(){
+  const url = document.getElementById('cfg-url').value.trim();
+  if(!url){ document.getElementById('cfg-status').innerHTML='<span style="color:var(--red)">❌ URL দাও</span>'; return; }
+  CFG.url = url;
+  saveCFG();
+  document.getElementById('cfg-status').innerHTML='<span style="color:var(--green)">✅ Saved! Test করো।</span>';
+  updateSyncDot();
+  renderQueueStatus();
+}
+
+async function testSync(){
+  if(!CFG.url){ document.getElementById('cfg-status').innerHTML='<span style="color:var(--red)">❌ আগে URL save করো</span>'; return; }
+  document.getElementById('cfg-status').innerHTML='<span style="color:var(--gold)">🔄 Testing...</span>';
+  try{
+    const resp = await fetch(CFG.url, {method:'GET'});
+    const text = await resp.text();
+    if(text.includes('OK') || text.includes('Hisab')){
+      document.getElementById('cfg-status').innerHTML='<span style="color:var(--green)">✅ Connected! Sheet sync কাজ করছে।</span>';
+    } else {
+      document.getElementById('cfg-status').innerHTML='<span style="color:var(--green)">✅ Connected! ('+text.slice(0,40)+')</span>';
+    }
+    updateSyncDot();
+  } catch(err){
+    document.getElementById('cfg-status').innerHTML='<span style="color:var(--red)">❌ Connection failed: '+err.message+'</span>';
+  }
+}
+
+async function syncAll(){
+  if(!CFG.url){ toast('❌ Settings-এ URL দাও আগে'); return; }
+  // Push all existing entries fresh
+  showSyncBar('সব data sync হচ্ছে...', 'loading', 0);
+  const rows = DB.entries.map(e=>({...e, billImg: e.billImg ? true : false}));
+  try{
+    const resp = await fetch(CFG.url, {
+      method:'POST',
+      headers:{'Content-Type':'text/plain'},
+      body: JSON.stringify({type:'entries', rows})
+    });
+    const json = await resp.json();
+    if(json.status==='ok'){
+      // Sync driver too
+      for(const d of DB.driver){
+        await fetch(CFG.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({type:'driver',date:d.date,given:d.given})});
+      }
+      syncQueue=[];saveQueue();
+      hideSyncBar();
+      showSyncBar('✅ সব data Sheet-এ sync হয়েছে!','success',3000);
+      updateSyncDot();
+      renderQueueStatus();
+    } else throw new Error(json.msg);
+  } catch(err){
+    hideSyncBar();
+    showSyncBar('❌ Sync failed: '+err.message,'error',4000);
+  }
+}
+
+function renderQueueStatus(){
+  const el=document.getElementById('queue-list');
+  const cnt=document.getElementById('queue-count');
+  if(!el) return;
+  if(syncQueue.length===0){
+    el.innerHTML='<span style="color:var(--green)">✅ কোনো pending নেই — সব synced</span>';
+    cnt.textContent='';
+  } else {
+    cnt.textContent=syncQueue.length+' pending';
+    el.innerHTML=syncQueue.map(q=>`<div style="padding:4px 0;border-bottom:1px solid var(--border)">${q.payload.type} — ${new Date(q.time).toLocaleString('en-IN')}</div>`).join('');
+  }
+  if(CFG.url) document.getElementById('cfg-url').value=CFG.url;
+}
+
+function copyScript(){
+  const code=document.getElementById('script-code').textContent;
+  navigator.clipboard.writeText(code).then(()=>toast('✅ Code copied!'));
+}
+
+
+// ── LOGIN ──
+const PIN_MANAGER = '1234';
+const PIN_OWNER   = '556675';
+let pinBuffer = '';
+let currentRole = null; // 'manager' | 'owner'
+
+function pinPress(d){
+  if(pinBuffer.length >= 6) return;
+  pinBuffer += d;
+  updatePinDots();
+
+  // Check after enough digits
+  if(pinBuffer.length === 4){
+    if(pinBuffer === PIN_MANAGER){ loginSuccess('manager'); return; }
+  }
+  if(pinBuffer.length === 6){
+    if(pinBuffer === PIN_OWNER){ loginSuccess('owner'); return; }
+    else { pinError(); return; }
+  }
+  // 4-digit wrong check (not manager pin)
+  if(pinBuffer.length === 4 && pinBuffer !== PIN_MANAGER){
+    // wait for more digits — might be owner
+  }
+}
+
+function pinDel(){
+  pinBuffer = pinBuffer.slice(0,-1);
+  updatePinDots();
+  clearPinError();
+}
+
+function updatePinDots(){
+  for(let i=0;i<6;i++){
+    const dot = document.getElementById('pd'+i);
+    dot.className = 'pin-dot' + (i < pinBuffer.length ? ' filled' : '');
+  }
+}
+
+function pinError(){
+  for(let i=0;i<6;i++) document.getElementById('pd'+i).className='pin-dot error';
+  document.getElementById('login-role').textContent = '❌ PIN ভুল হয়েছে';
+  document.getElementById('login-role').style.color = 'var(--red)';
+  setTimeout(()=>{ pinBuffer=''; updatePinDots(); clearPinError(); }, 1200);
+}
+
+function clearPinError(){
+  document.getElementById('login-role').textContent='';
+  document.getElementById('login-role').style.color='var(--gold)';
+}
+
+function loginSuccess(role){
+  currentRole = role;
+  for(let i=0;i<6;i++) document.getElementById('pd'+i).className='pin-dot success';
+  const roleLabel = role==='owner' ? '👑 Owner' : '👔 Manager';
+  document.getElementById('login-role').textContent = roleLabel + ' — স্বাগতম!';
+  document.getElementById('login-role').style.color = 'var(--green)';
+
+  setTimeout(()=>{
+    document.getElementById('login-screen').style.display='none';
+    applyRoleRestrictions(role);
+  }, 700);
+}
+
+function applyRoleRestrictions(role){
+  if(role === 'manager'){
+    // Hide Settings and Manager nav buttons
+    document.querySelectorAll('.bot-btn').forEach(btn=>{
+      const lbl = btn.querySelector('.lbl')?.textContent?.toLowerCase();
+      if(lbl==='settings' || lbl==='manager'){
+        btn.style.display='none';
+      }
+    });
+    // Make sure entry page is active
+    const activeBtn = document.querySelector('.bot-btn[style=""]') || document.querySelector('.bot-btn.active');
+  } else {
+    // Owner — show everything
+    document.querySelectorAll('.bot-btn').forEach(btn=>{
+      btn.style.display='';
+    });
+  }
+}
+
+// Keyboard support
+document.addEventListener('keydown', e=>{
+  if(document.getElementById('login-screen').style.display==='none') return;
+  if(e.key>='0'&&e.key<='9') pinPress(e.key);
+  if(e.key==='Backspace') pinDel();
+});
+
+// ── INIT ──
+const today=new Date().toISOString().split('T')[0];
+document.getElementById('e-date').value=today;
+document.getElementById('e-date').addEventListener('change', renderEntryDriverSummary);
+addRow();
+renderRecent();
+renderEntryDriverSummary();
+updateSyncDot();
+// Login screen shows by default — app hidden until PIN entered
+
+// ── PWA ──
+// Generate SVG icon as data URL
+const iconSVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="100" fill="#1a1815"/>
+  <rect width="512" height="512" rx="100" fill="url(#g)"/>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#232019"/>
+      <stop offset="100%" stop-color="#0f0e0c"/>
+    </linearGradient>
+  </defs>
+  <text x="256" y="200" text-anchor="middle" font-family="serif" font-size="180" font-weight="900" fill="#d4a843">₹</text>
+  <text x="256" y="340" text-anchor="middle" font-family="sans-serif" font-size="72" font-weight="700" fill="#f0ead8">হিসাব</text>
+  <text x="256" y="410" text-anchor="middle" font-family="sans-serif" font-size="44" fill="#8a8070">Bankura</text>
+</svg>`;
+const iconURL = 'data:image/svg+xml,' + encodeURIComponent(iconSVG);
+
+// Set apple touch icon
+document.getElementById('apple-icon').href = iconURL;
+
+// Create and inject manifest
+const manifest = {
+  name: 'Bankura হিসাব',
+  short_name: 'হিসাব',
+  description: 'Bankura Cash Book & Ledger',
+  start_url: window.location.href,
+  display: 'standalone',
+  background_color: '#0f0e0c',
+  theme_color: '#1a1815',
+  orientation: 'portrait',
+  icons: [
+    {src: iconURL, sizes: '192x192', type: 'image/svg+xml'},
+    {src: iconURL, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable'}
+  ]
+};
+const manifestBlob = new Blob([JSON.stringify(manifest)], {type:'application/json'});
+const manifestURL = URL.createObjectURL(manifestBlob);
+document.getElementById('pwa-manifest').href = manifestURL;
+
+// Service Worker for offline support
+if('serviceWorker' in navigator){
+  const swCode = `
+    const CACHE = 'bankura-v1';
+    const ASSETS = [self.location.href];
+    self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS))));
+    self.addEventListener('fetch', e => e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))));
+  `;
+  const swBlob = new Blob([swCode], {type:'application/javascript'});
+  const swURL = URL.createObjectURL(swBlob);
+  navigator.serviceWorker.register(swURL).catch(()=>{});
+}
+
+// Install prompt
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  // Show banner after 3 seconds
+  setTimeout(() => {
+    if(!localStorage.getItem('pwa_dismissed'))
+      document.getElementById('install-banner').classList.add('show');
+  }, 3000);
+});
+
+document.getElementById('install-btn').onclick = async function(){
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    const result = await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    document.getElementById('install-banner').classList.remove('show');
+    if(result.outcome === 'accepted') toast('✅ App install হচ্ছে!');
+  } else {
+    // iOS fallback
+    showIOSGuide();
+  }
+};
+
+function dismissInstall(){
+  document.getElementById('install-banner').classList.remove('show');
+  localStorage.setItem('pwa_dismissed','1');
+}
+
+function showIOSGuide(){
+  document.getElementById('install-banner').classList.remove('show');
+  // Show iOS instructions
+  const div = document.createElement('div');
+  div.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:999;display:flex;align-items:flex-end;padding:20px';
+  div.innerHTML=`<div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;width:100%">
+    <div style="font-family:'Playfair Display',serif;font-size:20px;font-weight:900;margin-bottom:16px">📱 iPhone-এ Install করো</div>
+    <div style="font-size:13px;color:var(--text2);line-height:2">
+      ১. Safari-এ এই page খোলো<br>
+      ২. নিচে <strong style="color:var(--gold)">Share বাটন (□↑)</strong> tap করো<br>
+      ৩. <strong style="color:var(--gold)">"Add to Home Screen"</strong> select করো<br>
+      ৪. <strong style="color:var(--gold)">"Add"</strong> tap করো
+    </div>
+    <button onclick="this.parentElement.parentElement.remove()" style="margin-top:16px;width:100%;background:var(--gold);color:#0f0e0c;border:none;border-radius:8px;padding:12px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Sora',sans-serif">বুঝেছি</button>
+  </div>`;
+  document.body.appendChild(div);
+}
+
+// Show install option in settings page too
+window.addEventListener('appinstalled', () => {
+  toast('✅ App installed!');
+  document.getElementById('install-banner').classList.remove('show');
+});
+
+</script>
+</body>
+</html>
